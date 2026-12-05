@@ -1,9 +1,8 @@
 (() => {
   'use strict';
-  const endpoint = 'https://n8n.icodescottsdale.com/webhook-test/landing-page-analytics';
-  // Test mode: only explicitly opted-in test visits send events.
+  const endpoint = 'https://n8n.icodescottsdale.com/webhook/landing-page-analytics';
+  // Production analytics; respect browser privacy preferences.
   const params = new URLSearchParams(location.search);
-  if (params.get('analytics_test') !== '1') return;
   if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
   const id = () => crypto.randomUUID();
   const sessionId = id(); // In memory only; resets on reload.
@@ -25,8 +24,8 @@
     // URL-encoded POST avoids JSON CORS preflight and n8n parses body fields.
     fetch(endpoint, {method: 'POST', body: new URLSearchParams(payload),
       credentials: 'omit', keepalive: true}).then(response => {
-      if (!response.ok) console.warn('Analytics test HTTP status:', response.status);
-    }).catch(() => console.warn('Analytics test request failed. Check webhook listener and CORS.'));
+      if (!response.ok) console.warn('Analytics HTTP status:', response.status);
+    }).catch(() => console.warn('Analytics request failed.'));
   }
   send('page_view');
   function trackClick(event) {
